@@ -1,38 +1,45 @@
 # StockSmart
 
-StockSmart is a Java 21, Spring Boot, Thymeleaf and MySQL retail inventory application. The UI is server-rendered; there is no separate JavaScript frontend application.
+StockSmart is a Java 21, Spring Boot and MySQL retail inventory application with a React and JavaScript frontend. Spring Boot provides session authentication, JSON APIs, persistence, and business services; React renders the user interface.
+
+## React frontend
+
+The React application lives in `frontend/` and uses JavaScript with JSX. Its pages are organized by feature under `frontend/src/features/`, with shared API, layout, and UI code under `frontend/src/shared/`. Authentication, dashboard, products, locations, inventory, orders, suppliers, purchasing, and reports are handled in React.
+
+Start the Spring Boot backend from the `backend/` folder:
+
+```text
+cd backend
+mvn spring-boot:run
+```
+
+In a separate terminal, start the React development server:
+
+```text
+cd frontend
+npm install
+npm run dev
+```
+
+Vite serves the React app at `http://localhost:5173` and proxies API and session requests to Spring Boot at `http://localhost:8080`.
+
+To package the React app with Spring Boot, run `npm run build` from `frontend/`. Vite writes the production assets to `backend/src/main/resources/static/app/`; then start Spring Boot from `backend/` and open `/app`.
 
 ## Current implementation
 
 Phase 1 includes MySQL persistence and Flyway migration, organization creation, public account registration, BCrypt password hashing, and database-backed Spring Security form login/logout. Phase 2 adds workspace-scoped product/category and location management, search/filter controls, and database-derived dashboard counts. Phase 3 adds per-product/per-location inventory, opening stock, receipts, positive/negative adjustments, transfers, and recent movement history. Phase 4 adds order drafts, price snapshots, stock reservation on confirmation, reservation release on eligible cancellation, and stock deduction on fulfillment. Phase 5 adds suppliers, multi-item purchase orders, partial goods receipts, purchase history and stock receipt integration. Phase 6 adds inventory valuation, fulfilled product rankings, dated movement reports and CSV export. Stock-changing operations lock inventory rows and update balances plus the movement ledger in one transaction. A public signup creates a new, isolated workspace and its first administrator; there is no public join-existing-workspace flow. Invite-based additional users can be added later.
 
-## Folder structure
+## Project structure
 
 ```text
-src/main/java/com/stocksmart/
-  auth/           registration form, controller and transactional service
-  category/       workspace scoped product categories
-  config/         security configuration
-  dashboard/      authenticated landing page
-  inventory/      location-level stock and transactional movement ledger
-  location/       workspace scoped store/warehouse CRUD
-  organization/   organization entity and repository
-  order/          order creation, pricing snapshots, reservation and fulfillment workflow
-  product/        workspace scoped product catalog CRUD
-  purchasing/     purchase orders and transactional goods receipts
-  report/         database-derived reports and CSV export
-  supplier/       supplier management and purchase history
-  security/       database-backed UserDetailsService
-  user/           user entity and repository
-  StockSmartApplication.java
-src/main/resources/
-  db/migration/   Flyway SQL migrations
-  static/css/     responsive styles
-  templates/      Thymeleaf pages
-  application.yml
+StockSmart/
+  backend/        Spring Boot application, Maven build and backend resources
+  frontend/       React and JavaScript application
+  README.md       Setup and project documentation
+  .gitignore
 ```
 
-As modules arrive, place their controllers, DTOs, services, repositories and entities in their own feature packages (for example `product/`, `inventory/`, `location/`), keeping business rules and transactions in services.
+Backend Java source and resources are under `backend/src/`; the React source is under `frontend/src/`.
 
 ## Requirements
 
@@ -52,8 +59,8 @@ Spring Boot 3.5.16 is pinned for this Java 21 application. Configuration uses st
    GRANT ALL PRIVILEGES ON stocksmart.* TO 'stocksmart'@'localhost';
    ```
 
-2. Set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` in your shell, or copy `.env.example` values into your IDE run configuration (Spring does not automatically load `.env`). Never commit real credentials.
-3. Start with `mvn spring-boot:run`. Flyway creates the organization and user tables. Hibernate validates the schema; it does not create or mutate tables.
+2. Set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` in your shell, or copy `backend/.env.example` values into your IDE run configuration. Never commit real credentials.
+3. From `backend/`, run `mvn spring-boot:run`. Flyway creates the organization and user tables. Hibernate validates the schema; it does not create or mutate tables.
 4. Visit `http://localhost:8080/register`, create a workspace, then sign in at `/login`.
 
 No default admin or demo business records are seeded. If startup fails, verify MySQL is running, the database exists, and the credentials are set.
